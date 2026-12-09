@@ -14,7 +14,7 @@ export const localeOf = (code) => (LANGUAGES.find((l) => l.code === code) || LAN
 // Keys whose values are never translated (paths, links, numbers, prices, times, brand handles).
 // Texts without letters (phone numbers, times) are left alone anyway.
 export const NOT_TRANSLATED = new Set([
-  'theme', 'translations', 'image', 'images', 'photos', 'video', 'link', 'mapUrl', 'mapLink',
+  'theme', 'translations', 'colors', 'image', 'images', 'photos', 'video', 'link', 'mapUrl', 'mapLink',
   'instagram', 'facebook', 'instagramHandle', 'coordinates', 'open', 'close', 'price', 'count', 'customFonts', 'file',
 ]);
 

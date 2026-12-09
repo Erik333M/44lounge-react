@@ -221,7 +221,56 @@ function TextField({ value, html, onChange }) {
   );
 }
 
+// "Photos" → "photo", "Paragraphs" → "paragraph", "Items" → "item"
+const singular = (k) => {
+  const l = labelFor(k).toLowerCase().replace(/\s*\(.*\)$/, '');
+  return l.endsWith('ies') ? `${l.slice(0, -3)}y` : l.endsWith('s') ? l.slice(0, -1) : l;
+};
+
+// Photo lists (gallery, moving photos, About photos): a grid of thumbnails.
+function PhotoGrid({ k, value, onChange }) {
+  const move = (i, d) => {
+    const next = [...value];
+    [next[i], next[i + d]] = [next[i + d], next[i]];
+    onChange(next);
+  };
+  return (
+    <fieldset className="adm-group adm-list">
+      <legend>
+        {labelFor(k)} <span className="adm-count">{value.length}</span>
+      </legend>
+      <div className="adm-photo-grid">
+        {value.map((src, i) => (
+          <div className="adm-photo-cell" key={i}>
+            <PhotoPicker value={src} onChange={(nv) => onChange(value.map((x, j) => (j === i ? nv : x)))} label={`Photo ${i + 1}`} />
+            <div className="adm-photo-tools">
+              <button type="button" title="Move left" disabled={i === 0} onClick={() => move(i, -1)}>
+                ←
+              </button>
+              <button type="button" title="Move right" disabled={i === value.length - 1} onClick={() => move(i, 1)}>
+                →
+              </button>
+              <button type="button" title="Remove this photo" className="danger" onClick={() => onChange(value.filter((_, j) => j !== i))}>
+                ✕
+              </button>
+            </div>
+          </div>
+        ))}
+        <div className="adm-photo-cell">
+          <PhotoPicker value="" onChange={(nv) => nv && onChange([...value, nv])} label="+ Add photo" empty="+ Add photo" />
+        </div>
+      </div>
+      <p className="adm-hint">Click a photo to replace it (upload or pick from the library). You can also drop a file onto it.</p>
+    </fieldset>
+  );
+}
+
 function ListEditor({ k, value, path, onChange }) {
+  if (IMAGE_LISTS.has(k) && value.every((v) => typeof v === 'string')) return <PhotoGrid k={k} value={value} onChange={onChange} />;
+  return <PlainListEditor k={k} value={value} path={path} onChange={onChange} />;
+}
+
+function PlainListEditor({ k, value, path, onChange }) {
   const fixed = FIXED_LISTS.has(k);
   // Short lists start expanded, long ones collapsed. Decided once: re-deciding on every change made adding
   // a 4th item collapse the whole list.
@@ -235,7 +284,16 @@ function ListEditor({ k, value, path, onChange }) {
     [next[i], next[i + d]] = [next[i + d], next[i]];
     onChange(next);
   };
-  const remove = (i) => onChange(value.filter((_, j) => j !== i));
+  const remove = (i) => {
+    const item = value[i];
+    const big = item && typeof item === 'object';
+    if (big && !window.confirm(`Delete “${summary(item) || `${singular(k)} ${i + 1}`}”?`)) return;
+    onChange(value.filter((_, j) => j !== i));
+  };
+  const duplicate = (i) => {
+    justAdded.current = i + 1;
+    onChange([...value.slice(0, i + 1), JSON.parse(JSON.stringify(value[i])), ...value.slice(i + 1)]);
+  };
   const add = () => {
     justAdded.current = true;
     onChange([...value, value.length ? blank(value[value.length - 1]) : '']);
@@ -243,10 +301,11 @@ function ListEditor({ k, value, path, onChange }) {
 
   // a new item opens, scrolls into view and gets the cursor, ready to fill in
   useEffect(() => {
-    if (!justAdded.current) return;
+    if (justAdded.current === false) return;
+    const at = justAdded.current === true ? -1 : justAdded.current;
     justAdded.current = false;
     const items = listRef.current?.querySelectorAll(':scope > .adm-item, :scope > .adm-row');
-    const item = items?.[items.length - 1];
+    const item = at < 0 ? items?.[items.length - 1] : items?.[at];
     if (!item) return;
     if (item.tagName === 'DETAILS') item.open = true;
     item.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -256,9 +315,10 @@ function ListEditor({ k, value, path, onChange }) {
   const controls = (i) =>
     !fixed && (
       <span className="adm-item-tools">
-        <button type="button" title="Move up" disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
-        <button type="button" title="Move down" disabled={i === value.length - 1} onClick={() => move(i, 1)}>↓</button>
-        <button type="button" title="Remove" className="danger" onClick={() => remove(i)}>✕</button>
+        <button type="button" title="Move up" disabled={i === 0} onClick={(e) => (e.preventDefault(), move(i, -1))}>↑</button>
+        <button type="button" title="Move down" disabled={i === value.length - 1} onClick={(e) => (e.preventDefault(), move(i, 1))}>↓</button>
+        <button type="button" title="Duplicate" onClick={(e) => (e.preventDefault(), duplicate(i))}>⧉</button>
+        <button type="button" title="Delete" className="danger" onClick={(e) => (e.preventDefault(), remove(i))}>✕</button>
       </span>
     );
 
@@ -296,7 +356,7 @@ function ListEditor({ k, value, path, onChange }) {
       )}
       {!fixed && (
         <button type="button" className="adm-add" onClick={add}>
-          + Add
+          + Add {singular(k)}
         </button>
       )}
     </fieldset>
@@ -385,7 +445,103 @@ export function ImageField({ value, onChange, video = false }) {
   );
 }
 
-function ImageLibrary({ current, onPick, onClose }) {
+// Compact photo control: a thumbnail that opens Upload / Library / Remove. Drop a file on it to upload.
+export function PhotoPicker({ value, onChange, label = 'Photo', title, empty = '+ Photo' }) {
+  const [open, setOpen] = useState(false);
+  const [library, setLibrary] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const fileRef = useRef(null);
+  const boxRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => !boxRef.current?.contains(e.target) && setOpen(false);
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [open]);
+
+  const upload = async (file) => {
+    if (!file) return;
+    setOpen(false);
+    setBusy(true);
+    setError('');
+    try {
+      onChange(await uploadFile(file));
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div
+      className="adm-photo"
+      ref={boxRef}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        upload(e.dataTransfer.files[0]);
+      }}
+    >
+      <button type="button" className={`adm-photo-thumb${value ? '' : ' is-empty'}`} title={title || `${label}: click to change`} onClick={() => setOpen((o) => !o)}>
+        {busy ? <span>Uploading…</span> : value ? <img src={asset(value)} alt="" /> : <span>{empty}</span>}
+      </button>
+      {open && (
+        <div className="adm-photo-menu" role="menu">
+          <button type="button" onClick={() => fileRef.current.click()}>
+            Upload a photo…
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              setLibrary(true);
+            }}
+          >
+            Choose from library…
+          </button>
+          {value && (
+            <button
+              type="button"
+              className="danger"
+              onClick={() => {
+                setOpen(false);
+                onChange('');
+              }}
+            >
+              Remove photo
+            </button>
+          )}
+        </div>
+      )}
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          upload(e.target.files[0]);
+          e.target.value = '';
+        }}
+      />
+      {error && <p className="adm-error">{error}</p>}
+      {library && (
+        <ImageLibrary
+          current={value}
+          onPick={(p) => {
+            onChange(p);
+            setLibrary(false);
+          }}
+          onClose={() => setLibrary(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+export function ImageLibrary({ current, onPick, onClose }) {
   const [images, setImages] = useState(null);
   const [error, setError] = useState('');
   const [q, setQ] = useState('');

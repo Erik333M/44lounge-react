@@ -13,13 +13,16 @@ import { ObjectEditor } from './fields.jsx';
 import { ColorsEditor, FontsEditor } from './theme-editors.jsx';
 import { TranslationsEditor } from './translations-editor.jsx';
 import { BookingsPanel, Login, useBookings } from './Bookings.jsx';
+import { HeaderEditor } from './header-editor.jsx';
+import { MenuEditor } from './menu-editor.jsx';
 import './admin.css';
 
 const SECTIONS = [
   { id: 'bookings', group: 'Requests', label: 'Bookings', page: '/visit', noSave: true },
   { id: 'colors', group: 'Design', label: 'Colors', page: '/' },
   { id: 'fonts', group: 'Design', label: 'Fonts', page: '/' },
-  { id: 'general', group: 'Whole site', label: 'Name & contacts', path: ['general'], page: '/visit' },
+  { id: 'header', group: 'Whole site', label: 'Header', page: '/about' },
+  { id: 'general', group: 'Whole site', label: 'Name & contacts', path: ['general'], omit: ['brand', 'nav', 'reserveLabel'], page: '/visit' },
   { id: 'hours', group: 'Whole site', label: 'Opening hours', path: ['hours'], page: '/' },
   { id: 'buttons', group: 'Whole site', label: 'Buttons', path: ['buttons'], page: '/visit' },
   { id: 'booking', group: 'Whole site', label: 'Booking form', path: ['booking'], page: '/visit' },
@@ -29,9 +32,9 @@ const SECTIONS = [
   { id: 'visit', group: 'Pages', label: 'Visit', path: ['visit'], page: '/visit' },
   { id: 'notFound', group: 'Pages', label: 'Page not found', path: ['notFound'], page: '/this-page-does-not-exist' },
   { id: 'menuPage', group: 'Menu', label: 'Menu page', path: ['menu'], only: ['title', 'intro'], page: '/menu/hookah' },
-  { id: 'hookah', group: 'Menu', label: 'Hookah', path: ['menu', 'hookah'], page: '/menu/hookah' },
-  { id: 'kitchen', group: 'Menu', label: 'Kitchen', path: ['menu', 'kitchen'], page: '/menu/kitchen' },
-  { id: 'bar', group: 'Menu', label: 'Bar', path: ['menu', 'bar'], page: '/menu/bar' },
+  { id: 'hookah', group: 'Menu', label: 'Hookah', menu: 'hookah', noun: 'item', page: '/menu/hookah' },
+  { id: 'kitchen', group: 'Menu', label: 'Kitchen', menu: 'kitchen', photos: true, noun: 'dish', page: '/menu/kitchen' },
+  { id: 'bar', group: 'Menu', label: 'Bar', menu: 'bar', noun: 'drink', page: '/menu/bar' },
   { id: 'lang-hy', group: 'Languages', label: 'Հայերեն · Armenian', lang: 'hy', page: '/' },
   { id: 'lang-ru', group: 'Languages', label: 'Русский · Russian', lang: 'ru', page: '/' },
 ];
@@ -47,6 +50,9 @@ const PAGES = [
 ];
 
 const getIn = (obj, path) => path.reduce((o, k) => o?.[k], obj);
+// the part of an object a section edits: only some keys, or all but some (edited in another section)
+const pick = (obj, { only, omit }) =>
+  only ? Object.fromEntries(only.map((k) => [k, obj[k]])) : omit ? Object.fromEntries(Object.entries(obj).filter(([k]) => !omit.includes(k))) : obj;
 const setIn = (obj, [k, ...rest], value) => (rest.length ? { ...obj, [k]: setIn(obj[k], rest, value) } : { ...obj, [k]: value });
 
 const SAVED_FLAG = 'adm-just-saved';
@@ -323,17 +329,20 @@ function Admin({ initial, initialSha }) {
           {current.lang && (
             <TranslationsEditor content={draft} lang={current.lang} onChange={(translations) => set('translations', translations)} />
           )}
+          {section === 'header' && <HeaderEditor draft={draft} onChange={setDraft} />}
+          {current.menu && (
+            <MenuEditor
+              value={draft.menu[current.menu]}
+              withPhotos={!!current.photos}
+              noun={current.noun}
+              onChange={(v) => setDraft((d) => ({ ...d, menu: { ...d.menu, [current.menu]: v } }))}
+            />
+          )}
           {current.path && (
             <ObjectEditor
-              value={
-                current.only
-                  ? Object.fromEntries(current.only.map((k) => [k, getIn(draft, current.path)[k]]))
-                  : getIn(draft, current.path)
-              }
+              value={pick(getIn(draft, current.path), current)}
               path={current.path}
-              onChange={(v) =>
-                setDraft((d) => setIn(d, current.path, current.only ? { ...getIn(d, current.path), ...v } : v))
-              }
+              onChange={(v) => setDraft((d) => setIn(d, current.path, current.only || current.omit ? { ...getIn(d, current.path), ...v } : v))}
             />
           )}
         </div>

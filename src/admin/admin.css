@@ -13,7 +13,7 @@
   inset: 0;
   z-index: 100000;
   display: grid;
-  grid-template-columns: 210px minmax(380px, 1fr) minmax(420px, 1.25fr);
+  grid-template-columns: 210px minmax(420px, 1.1fr) minmax(400px, 1fr);
   /* one row exactly as tall as the window: each column scrolls on its own instead of growing past the
      bottom edge (which cut off long lists such as a menu category's items and its "+ Add" button) */
   grid-template-rows: minmax(0, 1fr);
@@ -820,4 +820,297 @@
 .adm-gate-msg {
   padding: 60px 0;
   text-align: center;
+}
+
+/* ---------- menu editor ---------- */
+.adm-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.adm-menu-top {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) 1.4fr;
+  gap: 12px;
+}
+.adm-cat-tabs {
+  position: sticky;
+  top: -18px; /* stays under the title bar while scrolling the dishes */
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 0;
+  background: var(--adm-bg);
+  border-bottom: 1px solid var(--adm-line);
+}
+.adm .adm-cat-tabs button {
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+.adm .adm-cat-tabs button.active {
+  background: var(--adm-text);
+  border-color: var(--adm-text);
+  color: #fff;
+}
+.adm .adm-cat-tabs button.active .adm-count {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.adm .adm-cat-tabs .adm-cat-add {
+  border-style: dashed;
+  color: var(--adm-accent);
+  font-weight: 600;
+}
+.adm-cat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.adm-cat-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 14px;
+  background: var(--adm-panel);
+  border: 1px solid var(--adm-line);
+  border-radius: 10px;
+}
+.adm-cat-title {
+  flex: 1;
+}
+.adm-cat-title .adm-input {
+  font-size: 16px;
+  font-weight: 600;
+}
+.adm-cat-tools {
+  display: flex;
+  gap: 6px;
+}
+.adm-dishes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--adm-soft);
+}
+.adm-dishes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.adm-dish {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  background: var(--adm-panel);
+  border: 1px solid var(--adm-line);
+  border-radius: 10px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.adm-dish.has-photo {
+  grid-template-columns: 64px 1fr;
+}
+.adm-dish:focus-within {
+  border-color: var(--adm-accent);
+  box-shadow: 0 0 0 3px rgba(168, 135, 90, 0.15);
+}
+.adm-dish-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.adm-dish-badge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--adm-bg);
+  color: var(--adm-soft);
+}
+.adm-dish-line {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.adm-dish-line > .adm-input {
+  min-width: 0;
+}
+.adm .adm-dish-name {
+  flex: 1;
+  font-weight: 600;
+}
+.adm .adm-dish-price {
+  flex: 0 0 112px;
+}
+.adm .adm-dish-desc {
+  flex: 1;
+  font-size: 13px;
+  color: var(--adm-soft);
+}
+.adm-dish-tools {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+.adm .adm-dish-tools button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 13px;
+}
+.adm .adm-dish-moveto {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 3px 6px;
+  font-size: 12px;
+  color: var(--adm-soft);
+  border-style: dashed;
+}
+.adm-add-big {
+  padding: 12px !important;
+  font-weight: 600;
+}
+.adm-menu-results .adm-hint {
+  margin-bottom: 8px;
+}
+.adm-undo {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--adm-text);
+  color: #fff;
+  font-size: 13px;
+}
+.adm .adm-undo button {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.4);
+  font-weight: 600;
+}
+@media (max-width: 1100px) {
+  .adm-menu-top {
+    grid-template-columns: 1fr;
+  }
+  .adm-dish-line--details {
+    flex-wrap: wrap;
+  }
+  .adm .adm-dish-desc {
+    flex-basis: 100%;
+  }
+}
+
+/* ---------- compact photo picker + photo grid ---------- */
+.adm-photo {
+  position: relative;
+}
+.adm .adm-photo-thumb {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #1d1b18;
+  border: 1px solid var(--adm-line);
+}
+.adm .adm-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.adm .adm-photo-thumb.is-empty {
+  background: var(--adm-bg);
+  border-style: dashed;
+  color: var(--adm-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+.adm .adm-photo-thumb span {
+  padding: 4px;
+  text-align: center;
+  line-height: 1.2;
+}
+.adm-photo-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  padding: 6px;
+  background: var(--adm-panel);
+  border: 1px solid var(--adm-line);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+}
+.adm .adm-photo-menu button {
+  border: 0;
+  text-align: left;
+  padding: 8px 10px;
+}
+.adm-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 12px;
+}
+.adm-photo-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.adm-photo-cell .adm .adm-photo-thumb,
+.adm .adm-photo-cell .adm-photo-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.adm .adm-photo-cell .adm-photo-thumb img {
+  object-fit: cover;
+}
+.adm-photo-tools {
+  display: flex;
+  gap: 4px;
+}
+.adm .adm-photo-tools button {
+  flex: 1;
+  padding: 3px 0;
+}
+
+/* ---------- header editor ---------- */
+.adm-two-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+}
+.adm-logo-preview {
+  align-self: flex-start;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: #141210;
+  color: #f2eadf;
+  font: 600 20px/1 'Unbounded', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+.adm-logo-preview b {
+  color: #ffd9c4;
+  text-shadow: 0 0 2px #fff3ea, 0 0 6px var(--glow), 0 0 14px var(--glow);
 }

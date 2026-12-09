@@ -6,11 +6,23 @@ import { onScroll } from '../lib/motion.js';
 import { OpenStatus, telHref } from './ui.jsx';
 import { BookButton } from './Booking.jsx';
 
+// Header colors from the admin (Header section). Empty values keep the design's own colors.
+const v = (x) => (x && String(x).trim()) || undefined;
+export function headerStyle(header = {}) {
+  const c = header.colors || {};
+  return { '--nav-bg': v(c.background), '--nav-link': v(c.links), '--nav-link-active': v(c.activeLink) };
+}
+export function headerButtonsStyle(header = {}) {
+  const c = header.colors || {};
+  return { '--accent': v(c.buttons), '--on-accent': v(c.buttonText) };
+}
+
 export function Brand() {
-  const { general } = useContent();
+  const { general, header = {} } = useContent();
+  const c = header.colors || {};
   const [first, ...rest] = String(general.brand).split(' ');
   return (
-    <Link to="/" className="brand" aria-label={`${general.brand} home`}>
+    <Link to="/" className="brand" aria-label={`${general.brand} home`} style={{ '--logo-text': v(c.logoText), '--logo-glow': v(c.logoGlow) }}>
       <span className="brand__num">{first}</span>
       {rest.join(' ')}
     </Link>
@@ -41,7 +53,8 @@ export function LanguageSwitch({ className = '', tabIndex }) {
 }
 
 export default function Nav() {
-  const { general, buttons } = useContent();
+  const { general, buttons, header = {} } = useContent();
+  const show = { status: header.showStatus !== false, languages: header.showLanguages !== false, book: header.showBookButton !== false };
   const { t } = useLanguage();
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
@@ -81,7 +94,10 @@ export default function Nav() {
 
   return (
     <>
-      <header className={`nav${scrolled && !open ? ' is-scrolled' : ''}${hidden && !open ? ' is-hidden' : ''}${intro && !open ? ' is-intro' : ''}`}>
+      <header
+        className={`nav${scrolled && !open ? ' is-scrolled' : ''}${hidden && !open ? ' is-hidden' : ''}${intro && !open ? ' is-intro' : ''}`}
+        style={headerStyle(header)}
+      >
         <div className="wrap nav__inner">
           <Brand />
           <nav className="nav__links" aria-label={t('Main')}>
@@ -91,10 +107,10 @@ export default function Nav() {
               </NavLink>
             ))}
           </nav>
-          <div className="nav__right">
-            <OpenStatus />
-            <LanguageSwitch className="nav__lang" />
-            <BookButton className="btn btn--accent btn--small" />
+          <div className="nav__right" style={headerButtonsStyle(header)}>
+            {show.status && <OpenStatus />}
+            {show.languages && <LanguageSwitch className="nav__lang" />}
+            {show.book && <BookButton className="btn btn--accent btn--small" />}
             <button
               type="button"
               className={`nav__burger${open ? ' is-open' : ''}`}
@@ -109,7 +125,7 @@ export default function Nav() {
         </div>
       </header>
 
-      <div className={`menu-overlay${open ? ' is-open' : ''}`} aria-hidden={!open}>
+      <div className={`menu-overlay${open ? ' is-open' : ''}`} aria-hidden={!open} style={{ ...headerStyle(header), ...headerButtonsStyle(header) }}>
         <nav className="menu-overlay__links" aria-label="Mobile">
           {links.map(([to, label]) => (
             <NavLink key={to} to={to} end={to === '/'} tabIndex={open ? 0 : -1}>
@@ -118,9 +134,9 @@ export default function Nav() {
           ))}
         </nav>
         <div className="menu-overlay__foot">
-          <OpenStatus withTime />
+          {show.status && <OpenStatus withTime />}
           <p className="muted">{general.address}</p>
-          <BookButton className="btn btn--accent" tabIndex={open ? 0 : -1} onClickCapture={() => setOpen(false)} />
+          {show.book && <BookButton className="btn btn--accent" tabIndex={open ? 0 : -1} onClickCapture={() => setOpen(false)} />}
           <a className="btn" href={telHref(general.phone)} tabIndex={open ? 0 : -1}>
             {buttons.call} {general.phone}
           </a>

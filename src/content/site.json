@@ -33,6 +33,20 @@
     "instagramHandle": "@44lounge_bar",
     "facebook": "https://www.facebook.com/44loungeyvn"
   },
+  "header": {
+    "showStatus": true,
+    "showLanguages": true,
+    "showBookButton": true,
+    "colors": {
+      "background": "",
+      "links": "",
+      "activeLink": "",
+      "logoText": "",
+      "logoGlow": "",
+      "buttons": "",
+      "buttonText": ""
+    }
+  },
   "hours": {
     "label": "Open daily",
     "open": "12:00",

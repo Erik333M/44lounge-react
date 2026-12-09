@@ -244,7 +244,8 @@ html[lang='hy'] .display {
     transform 0.6s var(--ease-out);
 }
 .nav.is-scrolled {
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  /* --nav-bg: header background from the admin (Header section); otherwise the page color, see-through */
+  background: var(--nav-bg, color-mix(in srgb, var(--bg) 72%, transparent));
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   border-bottom: 1px solid var(--line);
@@ -265,6 +266,9 @@ html[lang='hy'] .display {
   gap: 24px;
 }
 .brand {
+  /* logo colors from the admin (Header section): text after the number, and the neon glow of the number */
+  --neon: var(--logo-glow, var(--accent));
+  color: var(--logo-text, inherit);
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
@@ -287,8 +291,8 @@ html[lang='hy'] .display {
   font-weight: 700;
   text-shadow:
     0 0 2px #fff3ea,
-    0 0 6px var(--accent),
-    0 0 14px var(--accent);
+    0 0 6px var(--neon),
+    0 0 14px var(--neon);
   /* constant uneven buzz of the glow + a rare dip, like a real tube */
   animation:
     neon-buzz 1.9s steps(1, end) infinite,
@@ -298,44 +302,44 @@ html[lang='hy'] .display {
   0%, 100% {
     text-shadow:
       0 0 2px #fff3ea,
-      0 0 6px var(--accent),
-      0 0 14px var(--accent);
+      0 0 6px var(--neon),
+      0 0 14px var(--neon);
   }
   13% {
     text-shadow:
       0 0 2px #fff3ea,
-      0 0 5px var(--accent),
-      0 0 11px var(--accent);
+      0 0 5px var(--neon),
+      0 0 11px var(--neon);
   }
   27% {
     text-shadow:
       0 0 3px #fff3ea,
-      0 0 7px var(--accent),
-      0 0 16px var(--accent);
+      0 0 7px var(--neon),
+      0 0 16px var(--neon);
   }
   41% {
     text-shadow:
       0 0 2px #fff3ea,
-      0 0 6px var(--accent),
-      0 0 13px var(--accent);
+      0 0 6px var(--neon),
+      0 0 13px var(--neon);
   }
   58% {
     text-shadow:
       0 0 1px #fff3ea,
-      0 0 4px var(--accent),
-      0 0 10px var(--accent);
+      0 0 4px var(--neon),
+      0 0 10px var(--neon);
   }
   64% {
     text-shadow:
       0 0 3px #fff3ea,
-      0 0 7px var(--accent),
-      0 0 15px var(--accent);
+      0 0 7px var(--neon),
+      0 0 15px var(--neon);
   }
   82% {
     text-shadow:
       0 0 2px #fff3ea,
-      0 0 6px var(--accent),
-      0 0 12px var(--accent);
+      0 0 6px var(--neon),
+      0 0 12px var(--neon);
   }
 }
 /* a short, rare flicker so it feels like a real tube */
@@ -364,12 +368,12 @@ html[lang='hy'] .display {
   font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--nav-link, var(--muted));
   transition: color 0.3s;
 }
 .nav__links a:hover,
 .nav__links a.active {
-  color: var(--text);
+  color: var(--nav-link-active, var(--text));
 }
 .nav__links a.active::after {
   content: '';
