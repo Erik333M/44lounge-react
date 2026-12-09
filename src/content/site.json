@@ -95,19 +95,19 @@
         {
           "title": "Hookah",
           "text": "Seven tobacco lines from Al Fakher to Tangiers, on juice, milk, wine or a fruit bowl.",
-          "image": "images/venue/three-hookahs.jpg",
+          "image": "uploads/img_1510-09c426.jpg",
           "link": "/menu/hookah"
         },
         {
           "title": "Kitchen",
           "text": "Salads, pizza, burgers, pasta and grill plates, served until late.",
-          "image": "images/venue/dinner-club-sandwich.jpg",
+          "image": "uploads/img_1501-45a450.jpg",
           "link": "/menu/kitchen"
         },
         {
           "title": "Bar",
           "text": "House signature cocktails, the classics, whisky, wine and fresh lemonades.",
-          "image": "images/venue/bartender-pour.jpg",
+          "image": "uploads/img_1508-92ce87.jpg",
           "link": "/menu/bar"
         }
       ]
@@ -120,15 +120,15 @@
     "gallery": {
       "title": "Follow the glow",
       "photos": [
-        "images/venue/bar-counter.jpg",
+        "uploads/img_1491-b7b08c.jpg",
         "images/venue/monkeys-mural.jpg",
         "images/venue/hookah-smoke-man.jpg",
         "images/venue/gin-shelf.jpg",
         "images/venue/face-sculpture.jpg",
-        "images/venue/painting-lounge.jpg",
-        "images/venue/red-cocktail.jpg",
-        "images/venue/hookah-guest-sunglasses.jpg",
-        "images/venue/orange-cocktail.jpg"
+        "uploads/img_1502-02af3b.jpg",
+        "uploads/img_1495-fd0e59.jpg",
+        "uploads/img_1520-a60eb1.jpeg",
+        "uploads/img_1514-777d27.jpg"
       ]
     }
   },
