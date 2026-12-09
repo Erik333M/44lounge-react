@@ -223,6 +223,11 @@ function TextField({ value, html, onChange }) {
 
 function ListEditor({ k, value, path, onChange }) {
   const fixed = FIXED_LISTS.has(k);
+  // Short lists start expanded, long ones collapsed. Decided once: re-deciding on every change made adding
+  // a 4th item collapse the whole list.
+  const startOpen = useRef(value.length <= 3).current;
+  const listRef = useRef(null);
+  const justAdded = useRef(false);
   const isObjects = value.some((v) => v && typeof v === 'object');
   const set = (i, nv) => onChange(value.map((x, j) => (j === i ? nv : x)));
   const move = (i, d) => {
@@ -231,7 +236,22 @@ function ListEditor({ k, value, path, onChange }) {
     onChange(next);
   };
   const remove = (i) => onChange(value.filter((_, j) => j !== i));
-  const add = () => onChange([...value, value.length ? blank(value[value.length - 1]) : '']);
+  const add = () => {
+    justAdded.current = true;
+    onChange([...value, value.length ? blank(value[value.length - 1]) : '']);
+  };
+
+  // a new item opens, scrolls into view and gets the cursor, ready to fill in
+  useEffect(() => {
+    if (!justAdded.current) return;
+    justAdded.current = false;
+    const items = listRef.current?.querySelectorAll(':scope > .adm-item, :scope > .adm-row');
+    const item = items?.[items.length - 1];
+    if (!item) return;
+    if (item.tagName === 'DETAILS') item.open = true;
+    item.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    item.querySelector('input:not([type=checkbox]), textarea')?.focus({ preventScroll: true });
+  }, [value.length]);
 
   const controls = (i) =>
     !fixed && (
@@ -243,14 +263,14 @@ function ListEditor({ k, value, path, onChange }) {
     );
 
   return (
-    <fieldset className="adm-group adm-list">
+    <fieldset className="adm-group adm-list" ref={listRef}>
       <legend>
         {labelFor(k)} <span className="adm-count">{value.length}</span>
       </legend>
       {fixed && <p className="adm-hint">The number of items is fixed by the page layout and animation.</p>}
       {value.map((item, i) =>
         isObjects || Array.isArray(item) ? (
-          <details className="adm-item" key={i} open={value.length <= 3}>
+          <details className="adm-item" key={i} open={startOpen}>
             <summary>
               <span className="adm-item-title">
                 {Array.isArray(item) ? `${labelFor(k).replace(/s$/, '')} ${i + 1}` : summary(item) || `Item ${i + 1}`}
