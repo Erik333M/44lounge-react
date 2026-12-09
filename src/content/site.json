@@ -34,6 +34,11 @@
     "facebook": "https://www.facebook.com/44loungeyvn"
   },
   "header": {
+    "logo": {
+      "image": "uploads/IMG_1579-logo.webp",
+      "height": 64,
+      "mobileHeight": 52
+    },
     "showStatus": true,
     "showLanguages": true,
     "showBookButton": true,

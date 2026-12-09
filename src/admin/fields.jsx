@@ -446,7 +446,7 @@ export function ImageField({ value, onChange, video = false }) {
 }
 
 // Compact photo control: a thumbnail that opens Upload / Library / Remove. Drop a file on it to upload.
-export function PhotoPicker({ value, onChange, label = 'Photo', title, empty = '+ Photo' }) {
+export function PhotoPicker({ value, onChange, label = 'Photo', title, empty = '+ Photo', prepare, size }) {
   const [open, setOpen] = useState(false);
   const [library, setLibrary] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -467,7 +467,9 @@ export function PhotoPicker({ value, onChange, label = 'Photo', title, empty = '
     setBusy(true);
     setError('');
     try {
-      onChange(await uploadFile(file));
+      // e.g. the logo: remove its dark background first
+      const ready = prepare ? await prepare(file) : file;
+      onChange(await uploadFile(ready));
     } catch (e) {
       setError(e.message);
     } finally {
@@ -477,7 +479,7 @@ export function PhotoPicker({ value, onChange, label = 'Photo', title, empty = '
 
   return (
     <div
-      className="adm-photo"
+      className={`adm-photo${size ? ` adm-photo--${size}` : ''}`}
       ref={boxRef}
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {

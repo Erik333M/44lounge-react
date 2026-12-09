@@ -15,12 +15,14 @@ import { TranslationsEditor } from './translations-editor.jsx';
 import { BookingsPanel, Login, useBookings } from './Bookings.jsx';
 import { HeaderEditor } from './header-editor.jsx';
 import { MenuEditor } from './menu-editor.jsx';
+import { ImagesEditor } from './images-editor.jsx';
 import './admin.css';
 
 const SECTIONS = [
   { id: 'bookings', group: 'Requests', label: 'Bookings', page: '/visit', noSave: true },
   { id: 'colors', group: 'Design', label: 'Colors', page: '/' },
   { id: 'fonts', group: 'Design', label: 'Fonts', page: '/' },
+  { id: 'images', group: 'Design', label: 'All images', page: '/' },
   { id: 'header', group: 'Whole site', label: 'Header', page: '/about' },
   { id: 'general', group: 'Whole site', label: 'Name & contacts', path: ['general'], omit: ['brand', 'nav', 'reserveLabel'], page: '/visit' },
   { id: 'hours', group: 'Whole site', label: 'Opening hours', path: ['hours'], page: '/' },
@@ -330,6 +332,7 @@ function Admin({ initial, initialSha }) {
             <TranslationsEditor content={draft} lang={current.lang} onChange={(translations) => set('translations', translations)} />
           )}
           {section === 'header' && <HeaderEditor draft={draft} onChange={setDraft} />}
+          {section === 'images' && <ImagesEditor draft={draft} onChange={setDraft} onShowPage={setPage} />}
           {current.menu && (
             <MenuEditor
               value={draft.menu[current.menu]}

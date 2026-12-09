@@ -50,7 +50,7 @@ export async function saveContent(content, { sha } = {}) {
   if (!LIVE) return call('/__admin/content', { method: 'POST', body: content });
   // only files the site actually uses (a photo uploaded and then replaced is left out)
   const text = JSON.stringify(content);
-  const uploads = [...pending].filter(([path]) => text.includes(`"${path}"`)).map(([path, p]) => ({ path, sha: p.sha }));
+  const uploads = [...pending].filter(([path, p]) => p.sha && text.includes(`"${path}"`)).map(([path, p]) => ({ path, sha: p.sha }));
   const result = await call('/api/content', { method: 'POST', body: { content, sha, uploads } });
   // the uploads are part of the commit now; keep their previews until the new version is online
   pending.forEach((p) => (p.saved = true));
@@ -120,13 +120,15 @@ export async function uploadFile(file) {
 
 async function upload(file) {
   if (!LIVE) {
-    return fetch('/__admin/upload', {
+    const { path } = await fetch('/__admin/upload', {
       method: 'POST',
       headers: { 'x-filename': encodeURIComponent(file.name) },
       body: file,
-    })
-      .then(json)
-      .then((d) => d.path);
+    }).then(json);
+    // show it from a local copy at once: the dev server can take a moment to start serving a new file
+    pending.set(path, { url: URL.createObjectURL(file), saved: true });
+    publishPreview();
+    return path;
   }
   const { blob, name } = await shrink(file);
   if (blob.size > 3 * 1024 * 1024) throw new ApiError('File is too large (max 3 MB).', 413);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useContent, useLanguage } from '../content/ContentContext.jsx';
+import { asset } from '../asset.js';
 import { LANGUAGES } from '../content/i18n.js';
 import { onScroll } from '../lib/motion.js';
 import { OpenStatus, telHref } from './ui.jsx';
@@ -21,6 +22,20 @@ export function Brand() {
   const { general, header = {} } = useContent();
   const c = header.colors || {};
   const [first, ...rest] = String(general.brand).split(' ');
+  const logo = header.logo || {};
+  // a picture logo (Header → Logo → Picture) replaces the neon text
+  if (logo.image) {
+    return (
+      <Link
+        to="/"
+        className="brand brand--image"
+        aria-label={`${general.brand} home`}
+        style={{ '--logo-h': `${Number(logo.height) || 52}px`, '--logo-h-m': `${Number(logo.mobileHeight) || 40}px` }}
+      >
+        <img src={asset(logo.image)} alt={general.brand} />
+      </Link>
+    );
+  }
   return (
     <Link to="/" className="brand" aria-label={`${general.brand} home`} style={{ '--logo-text': v(c.logoText), '--logo-glow': v(c.logoGlow) }}>
       <span className="brand__num">{first}</span>
