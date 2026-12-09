@@ -355,12 +355,14 @@
             {
               "name": "Chicken wrap",
               "description": "Grilled chicken breast, mixed greens, sour cream, tomato, cucumber",
-              "price": "2,800 AMD"
+              "price": "2,800 AMD",
+              "image": "uploads/photo_1_under_2mb-d96701.jpg"
             },
             {
               "name": "Zinger sandwich",
               "description": "",
-              "price": "3,100 AMD"
+              "price": "3,100 AMD",
+              "image": "uploads/photo_2_under_2mb-2a2d23.jpg"
             }
           ],
           "image": "images/menu/club-sandwich.webp"
@@ -391,6 +393,12 @@
               "name": "Chicken burger",
               "description": "Chicken filet, cheese sauce, mayo sauce, tomato, jalapeño",
               "price": "3,200 AMD"
+            },
+            {
+              "name": "French Fries",
+              "description": "",
+              "price": "1,200 AMD",
+              "image": "uploads/img_1571-2-2c8d71.png"
             }
           ]
         },
@@ -529,7 +537,8 @@
             {
               "name": "Rice",
               "description": "",
-              "price": "1,200 AMD"
+              "price": "1,200 AMD",
+              "image": "uploads/photo_3_under_2mb-907bda.jpg"
             },
             {
               "name": "Country potatoes",
