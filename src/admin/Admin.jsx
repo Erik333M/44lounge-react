@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import saved from '../content/site.json';
 import { PREVIEW_MESSAGE, READY_MESSAGE } from '../content/ContentContext.jsx';
 import { fontFaces, googleFontsHref } from '../content/theme.js';
-import { LIVE, loadContent, previewAssets, saveContent } from './api.js';
+import { LIVE, loadContent, onUploadsChange, previewAssets, saveContent } from './api.js';
 import { readPass, writePass } from './auth.js';
 import { ObjectEditor } from './fields.jsx';
 import { ColorsEditor, FontsEditor } from './theme-editors.jsx';
@@ -122,6 +122,10 @@ function Admin({ initial, initialSha }) {
   const [device, setDevice] = useState('desktop');
   const [status, setStatus] = useState(null); // { type: 'ok' | 'error', text, sticky }
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(0);
+  useEffect(() => onUploadsChange(setUploading), []);
+  const uploadingRef = useRef(0);
+  uploadingRef.current = uploading;
   const frameRef = useRef(null);
   const draftRef = useRef(draft);
   draftRef.current = draft;
@@ -223,7 +227,7 @@ function Admin({ initial, initialSha }) {
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        save();
+        if (!uploadingRef.current) save();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -304,8 +308,8 @@ function Admin({ initial, initialSha }) {
             <button type="button" disabled={!dirty || saving} onClick={discard}>
               Discard
             </button>
-            <button type="button" className="primary" disabled={!dirty || saving} onClick={save} title="⌘S">
-              {saving ? (LIVE ? 'Publishing…' : 'Saving…') : LIVE ? 'Save & publish' : 'Save'}
+            <button type="button" className="primary" disabled={!dirty || saving || uploading > 0} onClick={save} title="⌘S">
+              {uploading > 0 ? 'Uploading…' : saving ? (LIVE ? 'Publishing…' : 'Saving…') : LIVE ? 'Save & publish' : 'Save'}
             </button>
           </div>
         </header>

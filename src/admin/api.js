@@ -48,7 +48,9 @@ export async function loadContent() {
 
 export async function saveContent(content, { sha } = {}) {
   if (!LIVE) return call('/__admin/content', { method: 'POST', body: content });
-  const uploads = [...pending].map(([path, p]) => ({ path, sha: p.sha }));
+  // only files the site actually uses (a photo uploaded and then replaced is left out)
+  const text = JSON.stringify(content);
+  const uploads = [...pending].filter(([path]) => text.includes(`"${path}"`)).map(([path, p]) => ({ path, sha: p.sha }));
   const result = await call('/api/content', { method: 'POST', body: { content, sha, uploads } });
   // the uploads are part of the commit now; keep their previews until the new version is online
   pending.forEach((p) => (p.saved = true));
@@ -65,27 +67,58 @@ const blobToBase64 = (blob) =>
     r.readAsDataURL(blob);
   });
 
-// Large photos are scaled down (max 2000 px) and saved as WebP before uploading, keeping transparency.
+// Large photos are scaled down (max 2000 px) and compressed before uploading: WebP where the browser can make
+// it (keeps transparency), otherwise JPEG for photos (iPhone Safari cannot make WebP). A PNG with transparency
+// that cannot become WebP is kept as it is, so its transparent background survives.
 async function shrink(file) {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return { blob: file, name: file.name };
   try {
     const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
-    if (scale === 1 && file.size < 600 * 1024) return { blob: file, name: file.name };
+    if (scale === 1 && file.size < 400 * 1024) return { blob: file, name: file.name };
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
     canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise((res) => canvas.toBlob(res, 'image/webp', 0.86));
+    const encode = (type, quality) => new Promise((res) => canvas.toBlob(res, type, quality));
+    let blob = await encode('image/webp', 0.86);
+    let ext = 'webp';
+    // a browser that cannot make WebP quietly returns a PNG instead
+    if (!blob || blob.type !== 'image/webp') {
+      if (file.type !== 'image/jpeg') return { blob: file, name: file.name };
+      blob = await encode('image/jpeg', 0.85);
+      ext = 'jpg';
+    }
     if (!blob || blob.size >= file.size) return { blob: file, name: file.name };
-    return { blob, name: file.name.replace(/\.[^.]+$/, '') + '.webp' };
+    return { blob, name: `${file.name.replace(/\.[^.]+$/, '')}.${ext}` };
   } catch {
     return { blob: file, name: file.name };
   }
 }
 
+// Uploads still running: Save waits for them, so a page is never published without its new photo.
+let uploading = 0;
+const uploadListeners = new Set();
+export const onUploadsChange = (fn) => {
+  uploadListeners.add(fn);
+  return () => uploadListeners.delete(fn);
+};
+const setUploading = (d) => {
+  uploading += d;
+  uploadListeners.forEach((fn) => fn(uploading));
+};
+
 // Returns the site path of the uploaded file (uploads/…).
 export async function uploadFile(file) {
+  setUploading(1);
+  try {
+    return await upload(file);
+  } finally {
+    setUploading(-1);
+  }
+}
+
+async function upload(file) {
   if (!LIVE) {
     return fetch('/__admin/upload', {
       method: 'POST',
