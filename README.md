@@ -56,6 +56,29 @@ Each request is saved as **pending** and appears in the admin under **Bookings**
 Optional: set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` to also get each request in Telegram
 (see `.env.example` for how to get them).
 
+## SMS alerts (to the assistant's phone)
+
+Each new table request can also be texted automatically, e.g.:
+
+> 44 Lounge: new table request. Anna Petrosyan, 4 guests, Sun 20 Dec 21:00. Tel +374 91 00 00 00. Confirm in admin.
+
+It is sent through **Twilio**. Cost (Twilio's Armenia prices, November 2026): about **$0.30 per SMS** (one part;
+a guest name in Armenian or Russian letters can make it two), plus about **$1.15 a month** for the sending number.
+
+One-time setup:
+
+1. Sign up at **twilio.com** (free trial credit; during the trial, SMS only reach numbers you verify in Twilio,
+   and start with "Sent from your Twilio trial account").
+2. Twilio Console → **Messaging → Settings → Geo permissions**: tick **Armenia** (international SMS is off by default).
+3. **Phone Numbers → Buy a number** with SMS. This is the sender.
+4. Copy the **Account SID** and **Auth Token** from the console's home page.
+5. Vercel → Settings → Environment Variables (Production):
+   `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` (the number from step 3, e.g. `+1…`),
+   `SMS_TO` (the assistant's number, e.g. `+37491234567`; several: separate with commas). Then redeploy.
+6. Send a test booking from the site.
+
+Until all four are set, nothing is sent and booking works as before. To stop the SMS, remove `SMS_TO` and redeploy.
+
 ## Languages (English, Armenian, Russian)
 
 - The site always opens in **English** (first visit, or from any link). Visitors switch with EN / ՀԱՅ / РУ in the

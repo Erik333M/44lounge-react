@@ -6,8 +6,10 @@
 //   KV_REST_API_URL / KV_REST_API_TOKEN   booking storage (Vercel → Storage → Upstash Redis); see bookings-store.js
 //   ADMIN_PASSWORD                        password for the Bookings page at /admin on the live site
 //   TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID optional: also send each new request to Telegram
+//   TWILIO_* / SMS_TO                     optional: also text each new request to a phone (notify-sms.js)
 
 import { checkAdmin } from './admin-auth.js';
+import { notifySms } from './notify-sms.js';
 import { newBooking, sortBookings, STATUSES } from './bookings-store.js';
 
 const MAX_GUESTS = 30;
@@ -109,8 +111,9 @@ export async function handleBooking(body, ip, env, store) {
       console.error('[booking] could not save:', e.message);
     }
   }
-  const sent = await notifyTelegram(record, env);
-  if (saved || sent) return { status: 200, data: { ok: true } };
+  // alerts for staff, sent together: Telegram and SMS (each only when its settings exist)
+  const [telegram, sms] = await Promise.all([notifyTelegram(record, env), notifySms(record, env)]);
+  if (saved || telegram || sms > 0) return { status: 200, data: { ok: true } };
   return { status: store ? 502 : 503, error: store ? FAILED : UNAVAILABLE };
 }
 
