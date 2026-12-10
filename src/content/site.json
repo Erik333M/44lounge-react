@@ -356,7 +356,7 @@
               "name": "Chicken wrap",
               "description": "Grilled chicken breast, mixed greens, sour cream, tomato, cucumber",
               "price": "2,800 AMD",
-              "image": "uploads/photo_1_under_2mb-d96701.jpg"
+              "image": "uploads/img_2091-3543da.webp"
             },
             {
               "name": "Zinger sandwich",
@@ -526,13 +526,14 @@
             {
               "name": "Fries",
               "description": "",
-              "price": "1,200 AMD"
+              "price": "1,200 AMD",
+              "image": "uploads/img_2090-e34b95.webp"
             },
             {
               "name": "Rice",
               "description": "",
               "price": "1,200 AMD",
-              "image": "uploads/photo_3_under_2mb-907bda.jpg"
+              "image": "uploads/img_2089-4cd924.webp"
             },
             {
               "name": "Country potatoes",
