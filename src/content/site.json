@@ -375,13 +375,13 @@
               "name": "Crispy burger",
               "description": "",
               "price": "3,200 AMD",
-              "image": "images/menu/crispy-burger.webp"
+              "image": "uploads/img_2075-83a51a.webp"
             },
             {
               "name": "Classic cheese burger",
               "description": "",
               "price": "3,400 AMD",
-              "image": "images/menu/classic-cheese-burger.webp"
+              "image": "uploads/img_2074-b3b828.webp"
             },
             {
               "name": "44 burger",
@@ -393,12 +393,6 @@
               "name": "Chicken burger",
               "description": "Chicken filet, cheese sauce, mayo sauce, tomato, jalapeño",
               "price": "3,200 AMD"
-            },
-            {
-              "name": "French Fries",
-              "description": "",
-              "price": "1,200 AMD",
-              "image": "uploads/img_1571-2-2c8d71.png"
             }
           ]
         },
@@ -446,12 +440,6 @@
               "description": "",
               "price": "3,600 AMD",
               "image": "images/menu/chicken-with-lemon.webp"
-            },
-            {
-              "name": "Beer set",
-              "description": "",
-              "price": "7,500 AMD",
-              "image": "images/menu/beer-set.webp"
             }
           ],
           "image": "images/menu/beef-medallions.webp"
@@ -492,6 +480,12 @@
               "name": "Shrimp mozzarella",
               "description": "",
               "price": "3,000 AMD"
+            },
+            {
+              "name": "Beer set",
+              "description": "",
+              "price": "7,500 AMD",
+              "image": "images/menu/beer-set.webp"
             }
           ],
           "image": "images/menu/cheese-sticks.webp"
